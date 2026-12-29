@@ -1,18 +1,32 @@
 {
-	"folders": [
-		{
-			"path": "."
-		},
-		{
-			"path": "../../../../../Volumes/NO NAME/grandMA3/gma3_library/datapools/plugins"
-		}
-	],
-	"settings": {
-		"Lua.workspace.library": [
-			"/Users/speedy/.vscode/extensions/carrot-industries.ma3-lua-api-1.3.5/resources/2.2"
-		],
-		"Lua.diagnostics.disable": [
-			"undefined-field"
-		]
-	}
+  "folders": [
+    {
+      "path": "."
+    },
+    {
+      "path": "../../../../../Volumes/NO NAME/grandMA3/gma3_library/datapools/plugins"
+    },
+    {
+      "path": "../../../../../Volumes/PLUGINS/grandMA3/gma3_library/datapools/plugins"
+    }
+  ],
+  "settings": {
+    "Lua.workspace.library": [
+      "/Users/speedy/.vscode/extensions/carrot-industries.ma3-lua-api-1.7.3/resources/2.5"
+    ],
+    "Lua.diagnostics.disable": [
+      "undefined-field"
+    ],
+    "grandMa3.apiVersion": "2.5",
+    "Lua.runtime.version": "Lua 5.5",
+    "Lua.diagnostics.neededFileStatus": {
+      "global-element": "Any!"
+    },
+    "Lua.diagnostics.severity": {
+      "global-element": "Warning!"
+    },
+    "files.associations": {
+      "*.lua": "lua"
+    }
+  }
 }
