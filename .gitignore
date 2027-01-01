@@ -2,3 +2,6 @@
 tests/.vscode
 .DS_Store
 .pages
+.luac
+.jar
+.pages
