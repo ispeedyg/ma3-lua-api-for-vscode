@@ -1,0 +1,5 @@
+std = "ma3"
+
+[lints]
+# the linter was pissing me off with all its crying about one liners
+# multiple_statements = "allow"

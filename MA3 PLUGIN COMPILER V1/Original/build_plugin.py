@@ -84,7 +84,7 @@ import sys
 #
 # Verify your version:  luac -v   (should print "Lua 5.4.x")
 
-LUAC = "/opt/homebrew/opt/lua@5.4/bin/luac"
+LUAC = "/opt/homebrew/opt/lua/bin/luac"
 
 
 # -- Plugin Identity -------------------------------------------------------
@@ -149,7 +149,7 @@ OUTPUT_FILE = PLUGIN_DIR + "obfuscated/MyPlugin.xml"
 #   ]
 
 COMPONENTS = [
-    # ("MyModule", PLUGIN_DIR),
+    # ("MyModule", PLUGIN_DIR), ONLY NEED IF THERE IS MULTIPLE COMPONENTS
 ]
 
 
@@ -456,9 +456,6 @@ def _validate_config(main_src=None):
     if not os.path.exists(MAIN_FILE):
         errors.append(f"Main file not found: {MAIN_FILE}")
 
-    # Components
-    if not COMPONENTS:
-        errors.append("COMPONENTS list is empty — nothing to bundle.")
 
     # Component source files exist
     for name, directory in COMPONENTS:
@@ -625,7 +622,9 @@ def build(dry_run=False):
             src,
             flags=re.DOTALL | re.MULTILINE,
         )
-    if match:
+    if not COMPONENTS:
+        print("  Single-file plugin: no component loader needed.")
+    elif match:
         src = src[:match.start()] + new_load_func + src[match.end():]
         print("  loadComponent replaced with bundle version")
     else:
