@@ -1,4 +1,4 @@
-function Main()
+local function Main()
 
     MessageBox({
         title = 'This is Speedy\'s Message Box',

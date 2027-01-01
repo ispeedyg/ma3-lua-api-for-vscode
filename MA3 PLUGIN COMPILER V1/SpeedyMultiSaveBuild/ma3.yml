@@ -1,0 +1,52 @@
+base: lua51
+globals:
+  Printf:
+    args:
+      - type: "string"
+      - type: "..."
+        required: false
+  MessageBox:
+    args:
+      - type: "table"
+  HostOS:
+    args: []
+  HostType:
+    args: []
+  Root:
+    args: []
+  SelectedDrive:
+    args: []
+  DirList:
+    args:
+      - type: "string"
+      - type: "string"
+        required: false
+  GetPathOverrideFor:
+    args:
+      - type: "any"
+      - type: "string"
+      - type: "bool"
+        required: false
+  CmdIndirectWait:
+    args:
+      - type: "string"
+      - type: "any"
+        required: false
+      - type: "any"
+        required: false
+  utf8.char:
+    args:
+      - type: number
+      - type: "..."
+        required: false
+  GlobalVars:
+    args: []
+  GetVar:
+    args:
+      - type: any
+      - type: string
+  SetVar:
+    args:
+      - type: any
+      - type: string
+      - type: any
