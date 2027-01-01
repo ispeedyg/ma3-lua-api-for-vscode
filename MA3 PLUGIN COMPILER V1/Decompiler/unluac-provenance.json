@@ -1,0 +1,10 @@
+{
+  "project": "unluac (Jeong-Min-Cho fork of tehtmi/unluac)",
+  "version": "1.3.0",
+  "url": "https://github.com/Jeong-Min-Cho/unluac/releases/tag/v1.3.0",
+  "sha256": "86995c422b9f03d181fac77e3ab23c72edc0a177fc723a4b585d59c183387a6e",
+  "checksum": "Verified against release SHA256SUMS",
+  "license": "MIT; see unluac-LICENSE.txt",
+  "runtime": "Java 8 or newer; tested with installed Java 8",
+  "supports": "Standard Lua 5.0 through 5.5 bytecode"
+}

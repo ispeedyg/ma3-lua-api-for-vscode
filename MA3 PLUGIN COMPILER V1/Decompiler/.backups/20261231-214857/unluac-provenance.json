@@ -1,0 +1,9 @@
+{
+  "project": "unluac",
+  "version": "v1.2.3.569",
+  "release_file": "unluac_2025_12_23.jar",
+  "url": "https://downloads.sourceforge.net/project/unluac/Unstable/unluac_2025_12_23.jar",
+  "sha256": "98be0fa84ac73ca66dce2842a2e4512226f4c611b6500dc96415571fc5538fcc",
+  "license": "MIT; see unluac-LICENSE.txt",
+  "runtime": "Java (tested with Java 8)\n"
+}

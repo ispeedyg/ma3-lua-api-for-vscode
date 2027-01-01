@@ -1,0 +1,29 @@
+{
+  "input": "/Users/speedy/Documents/lua-5.4.7/ma3-lua-api-for-vscode/MA3 PLUGIN COMPILER V1/Decompiler/Input/SG_LargeGroups.xml",
+  "output": "/Users/speedy/Documents/lua-5.4.7/ma3-lua-api-for-vscode/MA3 PLUGIN COMPILER V1/Decompiler/decompiled/SG_LargeGroups",
+  "backend": "/Users/speedy/Documents/lua-5.4.7/ma3-lua-api-for-vscode/MA3 PLUGIN COMPILER V1/Decompiler/unluac.jar",
+  "note": "Static extraction/decompilation only. Plugin code was not executed. Recovered source may be incomplete or incorrect.",
+  "components": [
+    {
+      "component": "SG_LargeGroups",
+      "input_bytes": 67190,
+      "sha256": "c5b1965002d5779df823beb16de18b466ae094bca8f1a785641274cf9703266c",
+      "original_loader": "SG_LargeGroups.loader.lua",
+      "chunks": [
+        {
+          "bytecode": "SG_LargeGroups.luac",
+          "lua_version": "5.5",
+          "format": 0,
+          "bytes": 16774,
+          "status": "decompiled_unverified",
+          "file": "SG_LargeGroups.decompiled.lua",
+          "log": "SG_LargeGroups.unluac.log",
+          "syntax_check": "passed",
+          "syntax_diagnostic": "",
+          "syntax_compiler": "/opt/homebrew/bin/luac5.5"
+        }
+      ]
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,4 @@
+Open files ending in .decompiled.lua for recovered code.
+Files ending in .loader.lua are the unchanged original encoded loaders.
+report.json records errors and syntax checks; run.log records this run.
+A syntax check does not prove behavior matches the original.
