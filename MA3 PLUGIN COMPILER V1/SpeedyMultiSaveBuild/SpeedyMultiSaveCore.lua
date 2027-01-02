@@ -1,4 +1,4 @@
--- SpeedyMultiSave - version 1.3
+-- SpeedyMultiSave - version 1.4
 -- Copyright (c) iSpeedyG LLC. All rights reserved.
 -- grandMA3 onPC for Windows/macOS and grandMA3 consoles. Compile for the target Lua runtime.
 
@@ -7,13 +7,15 @@ local SAVE_TO_HARDDRIVE = 'YES'
 local ENUMERATE_SHOWS = 'NO'
 local DEFAULT_DELAY_SECONDS = 1
 local ASK_FOR_DELAY = false
+local SHOW_SAVE_SUMMARY = true
 
 local SETTINGS_KEY = "iSpeedyGLLC_SpeedyMultiSave_Settings_v1"
 local FIRST_USE_DEFAULTS = {
     internal = SAVE_TO_HARDDRIVE == 'YES',
     enumerate = ENUMERATE_SHOWS == 'YES',
     delay = DEFAULT_DELAY_SECONDS,
-    ask = ASK_FOR_DELAY
+    ask = ASK_FOR_DELAY,
+    summary = SHOW_SAVE_SUMMARY
 }
 
 local COPY_BUFFER_BYTES = 131072
@@ -313,21 +315,28 @@ local function default_settings()
         internal = FIRST_USE_DEFAULTS.internal,
         enumerate = FIRST_USE_DEFAULTS.enumerate,
         delay = FIRST_USE_DEFAULTS.delay,
-        ask = FIRST_USE_DEFAULTS.ask
+        ask = FIRST_USE_DEFAULTS.ask,
+        summary = FIRST_USE_DEFAULTS.summary
     }
 end
 
 local function read_settings()
     local stored = GetVar(GlobalVars(), SETTINGS_KEY)
     if type(stored) == 'string' then
-        local internal, enumerate, delay_text, ask = stored:match('^v1|([01])|([01])|([%d%.]+)|([01])$')
+        local internal, enumerate, delay_text, ask, summary = stored:match('^v2|([01])|([01])|([%d%.]+)|([01])|([01])$')
+        if not internal then
+            -- Existing v1 settings keep their previous completion-popup behavior.
+            internal, enumerate, delay_text, ask = stored:match('^v1|([01])|([01])|([%d%.]+)|([01])$')
+            summary = '1'
+        end
         local delay = tonumber(delay_text)
         if internal and delay and delay == delay and delay >= 0 and delay <= 60 then
             return {
                 internal = internal == '1',
                 enumerate = enumerate == '1',
                 delay = delay,
-                ask = ask == '1'
+                ask = ask == '1',
+                summary = summary == '1'
             }, true
         end
     end
@@ -336,11 +345,12 @@ end
 
 local function store_settings(settings)
     local encoded = table.concat({
-        'v1',
+        'v2',
         settings.internal and '1' or '0',
         settings.enumerate and '1' or '0',
         tostring(settings.delay),
-        settings.ask and '1' or '0'
+        settings.ask and '1' or '0',
+        settings.summary and '1' or '0'
     }, '|')
     assert(SetVar(GlobalVars(), SETTINGS_KEY, encoded), 'MA3 could not store the backup settings.')
 end
@@ -349,7 +359,8 @@ local function edit_settings(settings, settings_only)
     local labels = {
         ask = "Ask each time    |    ",
         enumerate = "Enumerate show names    |    ",
-        internal = "Save internally"
+        internal = "Save internally",
+        summary = "Summary of saves"
     }
     while true do
         local choice = MessageBox({
@@ -358,7 +369,8 @@ local function edit_settings(settings, settings_only)
             selectors = {
                 {name = labels.internal, type = 1, selectedValue = settings.internal and 1 or 0, values = {No = 0, Yes = 1}},
                 {name = labels.enumerate, type = 1, selectedValue = settings.enumerate and 1 or 0, values = {No = 0, Yes = 1}},
-                {name = labels.ask, type = 1, selectedValue = settings.ask and 1 or 0, values = {No = 0, Yes = 1}}
+                {name = labels.ask, type = 1, selectedValue = settings.ask and 1 or 0, values = {No = 0, Yes = 1}},
+                {name = labels.summary, type = 1, selectedValue = settings.summary and 1 or 0, values = {No = 0, Yes = 1}}
             },
             inputs = {{name = 'Delay seconds', value = tostring(settings.delay), whiteFilter = '0123456789.', vkPlugin = 'NumericInput'}},
             commands = {{name = settings_only and 'Save Settings' or 'Save and Back Up', value = 1}, {name = 'Cancel', value = 0}},
@@ -371,7 +383,7 @@ local function edit_settings(settings, settings_only)
         local values = choice.selectors
         local valid_choices = type(values) == 'table'
         if valid_choices then
-            for _, key in ipairs({labels.internal, labels.enumerate, labels.ask}) do
+            for _, key in ipairs({labels.internal, labels.enumerate, labels.ask, labels.summary}) do
                 if values[key] ~= 0 and values[key] ~= 1 then
                     valid_choices = false
                 end
@@ -382,6 +394,7 @@ local function edit_settings(settings, settings_only)
                 internal = values[labels.internal] == 1,
                 enumerate = values[labels.enumerate] == 1,
                 ask = values[labels.ask] == 1,
+                summary = values[labels.summary] == 1,
                 delay = delay
             }
             store_settings(updated)
@@ -408,17 +421,21 @@ return function(_display_handle, argument)
     active = true
     local previous, saved_path
     local report, verified = {}, 0
+    local summary_enabled = FIRST_USE_DEFAULTS.summary
+    local target_count, internal_saved = 0, false
     local ok, problem = pcall(function()
         local command = tostring(argument or ''):match('^%s*(.-)%s*$'):lower()
         assert(command == '' or command == 'settings', 'Unknown argument. Use Settings to configure this plugin.')
         local settings_only = command == 'settings'
         local settings, configured = read_settings()
+        summary_enabled = settings.summary
         if not configured or settings_only or settings.ask then
             local changed = edit_settings(settings, settings_only)
             if not changed then
                 return
             end
             settings = changed
+            summary_enabled = settings.summary
             -- The help popup is only the follow-up to the first successful setup.
             -- It appears BEFORE saving, never as part of the completion summary.
             if not configured and not first_setup_reminder() then
@@ -433,11 +450,13 @@ return function(_display_handle, argument)
         local delay = settings.delay
         local platform = host_platform()
         local targets = collect_targets(platform)
+        target_count = #targets
         Printf('SpeedyMultiSave detected host: %s', platform)
         assert(#targets > 0 or settings.internal, 'No mounted USB volumes were found. Nothing was saved or deleted.')
         previous = SelectedDrive()
         local filename
         saved_path, filename = save_source()
+        internal_saved = true
         for index, target in ipairs(targets) do
             if index > 1 and delay > 0 then
                 coroutine.yield(delay)
@@ -455,6 +474,7 @@ return function(_display_handle, argument)
         end
         if #targets > 0 and verified == #targets and not settings.internal then
             local removed, why = os.remove(saved_path)
+            internal_saved = not removed
             report[#report + 1] = removed and 'Internal save removed after all USB copies verified.'
                 or 'Internal save retained: ' .. tostring(why)
         else
@@ -478,6 +498,14 @@ return function(_display_handle, argument)
         report[#report + 1] = 'Check the individual destination results above.'
     end
     if #report > 0 then
-        notify(ok and 'SpeedyMultiSave complete' or 'SpeedyMultiSave needs attention', table.concat(report, '\n'))
+        local title = ok and 'SpeedyMultiSave complete' or 'SpeedyMultiSave needs attention'
+        local text = table.concat(report, '\n')
+        Printf('%s\n%s', title, text)
+        local drive_count = verified + (internal_saved and 1 or 0)
+        Printf('SpeedyMultiSave: saved to %d drive(s) (%d of %d USB copies verified; internal save %s).',
+            drive_count, verified, target_count, internal_saved and 'retained' or 'not retained')
+        if summary_enabled then
+            MessageBox({title=title, message=text, commands={{name='OK',value=1}}})
+        end
     end
 end

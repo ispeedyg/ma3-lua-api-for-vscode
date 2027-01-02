@@ -100,7 +100,7 @@ LUAC = "/opt/homebrew/opt/lua/bin/luac"
 #
 
 PLUGIN_NAME    = "SpeedyMultiSave"
-PLUGIN_VERSION = "1.3"
+PLUGIN_VERSION = "1.4"
 PLUGIN_AUTHOR  = "iSpeedyG LLC"
 PLUGIN_NOTE    = ("Verified show backups for Mac, Windows and grandMA3 consoles.\n"
                   "If you want to popup the settings box again to change a setting.\n"
@@ -118,7 +118,7 @@ PLUGIN_NOTE    = ("Verified show backups for Mac, Windows and grandMA3 consoles.
 # OUTPUT_FILE: Where the final .xml gets written. The directory is created
 #              automatically if it doesn't exist.
 
-PLUGIN_DIR = "/Users/speedy/Documents/MA-Learning/Plugins/MA3 PLUGIN COMPILER V1/SpeedyMultiSaveBuild/"
+PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__)) + os.sep
 MAIN_FILE = PLUGIN_DIR + "SpeedyMultiSave.lua"
 OUTPUT_FILE = PLUGIN_DIR + "compiled/SpeedyMultiSave.xml"
 
